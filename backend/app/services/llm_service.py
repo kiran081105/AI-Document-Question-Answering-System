@@ -1,35 +1,57 @@
+from dotenv import load_dotenv
 from groq import Groq
 
 from app.core.config import settings
 
+load_dotenv()
 
 client = Groq(
     api_key=settings.groq_api_key
 )
 
 
-def generate_answer(question: str, context: str):
+def generate_answer(
+    question,
+    context,
+    chat_history=""
+):
 
     prompt = f"""
 You are a document question-answering assistant.
 
-Answer the user's question using ONLY the provided context.
+Answer the user's question using ONLY the
+provided document context.
 
-If the answer cannot be found in the context,
-say:
+Rules:
 
-"I couldn't find this information in the document."
+1. Use only information supported by the document.
+2. Do not use outside knowledge.
+3. Do not invent information.
+4. Use conversation history to understand
+   follow-up questions and references such as
+   "it", "they", "this", or "that".
+5. If the answer is not available in the document,
+   say:
+   "I could not find this information in the selected document."
+6. Keep the answer clear and concise.
 
-Do not invent information.
+    CONVERSATION HISTORY:
+    ---------------------
+    {chat_history}
+    ---------------------
 
-Context:
-{context}
+    DOCUMENT CONTEXT:
+    -----------------
+    {context}
+    -----------------
 
-Question:
-{question}
+    CURRENT QUESTION:
+    {question}
 
-Answer:
-"""
+    ANSWER:
+    """
+
+    # Keep your existing Groq API call below this point.
 
     response = client.chat.completions.create(
         model=settings.groq_model,
